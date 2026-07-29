@@ -1,0 +1,2521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>aiOS - Agentic AI OS</title>
+    
+    <!-- Marked.js for markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 24px 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header .logo {
+            font-size: 36px;
+        }
+
+        .system-status {
+            display: flex;
+            gap: 24px;
+            font-size: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 20px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #e2e8f0;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4ade80;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 1400px;
+            width: 100%;
+            margin: 20px auto;
+            background: #1e293b;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            background: #0f172a;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            margin-bottom: 24px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            color: #e2e8f0;
+        }
+
+        .message-icon {
+            font-size: 24px;
+        }
+
+        .message-content {
+            padding: 18px 24px;
+            border-radius: 12px;
+            line-height: 1.8;
+            font-size: 16px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .user-message .message-header {
+            color: #a78bfa;
+        }
+
+        .user-message .message-content {
+            background: rgba(102, 126, 234, 0.15);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-left: 3px solid #667eea;
+            color: #e2e8f0;
+            margin-left: 36px;
+            font-size: 17px;
+        }
+
+        .ai-message .message-header {
+            color: #60a5fa;
+        }
+
+        .ai-message .message-content {
+            background: #1e293b;
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            margin-left: 36px;
+            color: #e2e8f0;
+        }
+
+        /* Markdown rendering styles */
+        .message-content h1, .message-content h2, .message-content h3 {
+            margin-top: 20px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        .message-content h1 {
+            font-size: 1.75em;
+            border-bottom: 2px solid rgba(100, 116, 139, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .message-content h2 {
+            font-size: 1.5em;
+        }
+
+        .message-content h3 {
+            font-size: 1.25em;
+        }
+
+        .message-content p {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .message-content ul, .message-content ol {
+            margin: 8px 0;
+            padding-left: 28px;
+        }
+
+        .message-content li {
+            margin: 2px 0;
+            line-height: 1.5;
+        }
+
+        .message-content li p {
+            margin: 0;
+            display: inline;
+        }
+
+        .message-content code {
+            background: rgba(100, 116, 139, 0.2);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.92em;
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.2);
+        }
+
+        .message-content pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 16px 0;
+            border: 1px solid rgba(100, 116, 139, 0.3);
+        }
+
+        .message-content pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+            font-size: 0.95em;
+            border: none;
+        }
+
+        .message-content blockquote {
+            border-left: 4px solid #667eea;
+            padding-left: 20px;
+            margin: 16px 0;
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        .message-content a {
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .message-content a:hover {
+            text-decoration: underline;
+            color: #93c5fd;
+        }
+
+        .message-content table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 16px 0;
+        }
+
+        .message-content th, .message-content td {
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            padding: 10px 14px;
+            text-align: left;
+        }
+
+        .message-content th {
+            background: rgba(100, 116, 139, 0.2);
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        .message-content hr {
+            border: none;
+            border-top: 2px solid rgba(100, 116, 139, 0.3);
+            margin: 20px 0;
+        }
+
+        .system-message {
+            background: #f1f5f9;
+            border-left: 4px solid #64748b;
+            padding: 12px 16px;
+            margin: 10px 0;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .command-execution {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .command-header {
+            color: #60a5fa;
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .command-output {
+            color: #cbd5e1;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 8px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+        }
+
+        .command-error {
+            color: #fca5a5;
+        }
+
+        .command-success {
+            color: #86efac;
+        }
+
+        .file-write {
+            background: #064e3b;
+            color: #d1fae5;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .file-header {
+            color: #6ee7b7;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .task-complete {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin: 10px 0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .usage-stats {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-size: 13px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .usage-stats .stat-group {
+            display: flex;
+            gap: 15px;
+        }
+
+        .usage-stats .stat {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .usage-stats .stat-label {
+            font-size: 11px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .usage-stats .stat-value {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .tool-calls-info {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-left: 4px solid #f59e0b;
+            color: #fbbf24;
+            padding: 14px 24px;
+            border-radius: 12px;
+            margin: 14px 0;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .tool-calls-info .tools-list {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tool-calls-info .tool-badge {
+            background: rgba(251, 191, 36, 0.2);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            color: #fcd34d;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .thinking {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #64748b;
+            font-style: italic;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 12px;
+            margin: 10px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .thinking-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .thinking-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .thinking-dot:nth-child(1) { animation-delay: -0.32s; }
+        .thinking-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        .spinner-small {
+            width: 14px;
+            height: 14px;
+            border-width: 2px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .progress-indicator {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 16px 24px;
+            margin: 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .progress-indicator.thinking {
+            border-left-color: #8b5cf6;
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .progress-indicator.executing {
+            border-left-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .progress-indicator.success {
+            border-left-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .progress-indicator.error {
+            border-left-color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .progress-indicator.warning {
+            border-left-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .progress-text {
+            flex: 1;
+            font-size: 16px;
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+
+        .progress-icon {
+            font-size: 24px;
+        }
+
+        .input-container {
+            padding: 24px 36px;
+            background: #1e293b;
+            border-top: 1px solid rgba(100, 116, 139, 0.3);
+            display: flex;
+            gap: 16px;
+            position: relative; /* For overlay positioning */
+        }
+
+        .input-status-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #1e293b;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            z-index: 10;
+            padding: 24px 36px;
+            border-top: 1px solid rgba(100, 116, 139, 0.3);
+        }
+
+        .input-status-overlay.active {
+            display: flex;
+        }
+
+        .input-status-overlay .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(102, 126, 234, 0.2);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        #inputStatusText {
+            color: #94a3b8;
+            font-size: 15px;
+        }
+
+        .task-stats {
+            font-size: 13px;
+            color: #64748b;
+            padding: 8px 0;
+            margin-top: 4px;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            display: flex;
+            gap: 10px;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 16px 20px;
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 12px;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-size: 17px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            resize: vertical;
+            min-height: 56px;
+            max-height: 200px;
+            line-height: 1.6;
+        }
+
+        #userInput::placeholder {
+            color: #64748b;
+        }
+
+        #userInput:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+            background: #1e293b;
+        }
+
+        button {
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #sendBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        #sendBtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        #sendBtn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #stopBtn {
+            background: #f59e0b;
+            color: white;
+            display: none;
+        }
+
+        #stopBtn:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        #clearBtn {
+            background: #ef4444;
+            color: white;
+        }
+
+        #clearBtn:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .loading {
+            display: none;
+            color: #64748b;
+            font-style: italic;
+            padding: 10px 20px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .scroll-indicator {
+            position: fixed;
+            bottom: 100px;
+            right: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .scroll-indicator.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .scroll-indicator:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        /* Scrollbar styling */
+        .chat-container::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .chat-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 5px;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .command-output::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .command-output::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .command-output::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.2s ease-out;
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            background: #1e293b;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid rgba(100, 116, 139, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+            color: #e2e8f0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            font-size: 32px;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+        
+        .modal-close:hover {
+            color: #e2e8f0;
+        }
+        
+        .modal-body {
+            padding: 24px;
+            color: #e2e8f0;
+        }
+        
+        .modal-body label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #cbd5e1;
+        }
+        
+        .modal-body input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 8px;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-size: 16px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .modal-body input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        
+        .modal-footer {
+            padding: 20px 24px;
+            border-top: 1px solid rgba(100, 116, 139, 0.3);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        
+        .modal-btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .modal-btn-secondary {
+            background: transparent;
+            color: #cbd5e1;
+            padding: 12px 24px;
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-btn-secondary:hover {
+            background: rgba(100, 116, 139, 0.1);
+            border-color: #667eea;
+            color: #e2e8f0;
+        }
+        
+        .file-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .file-item {
+            padding: 16px;
+            background: #0f172a;
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .file-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: #667eea;
+            transform: translateX(4px);
+        }
+        
+        .file-item-name {
+            font-weight: 600;
+            color: #e2e8f0;
+            font-size: 16px;
+            margin-bottom: 6px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .file-item-meta {
+            font-size: 13px;
+            color: #94a3b8;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+        
+        .file-download-btn {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s ease;
+            margin-left: auto;
+        }
+        
+        .file-download-btn:hover {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            transform: scale(1.1);
+        }
+        
+        .loading-spinner {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+            font-style: italic;
+        }
+        
+        #saveBtn, #loadBtn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        
+        #saveBtn:hover, #loadBtn:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+        
+        .file-upload-label {
+            display: block;
+            padding: 40px;
+            border: 2px dashed rgba(100, 116, 139, 0.5);
+            border-radius: 12px;
+            background: #0f172a;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #cbd5e1;
+        }
+        
+        .file-upload-label:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+            transform: translateY(-2px);
+        }
+        
+        .file-upload-label:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>
+            <span class="logo">🤖</span>
+            Agentic AI OS
+        </h1>
+        <div class="system-status" id="systemStatus">
+            <div class="status-item">
+                <span class="status-dot"></span>
+                <span id="cpuStatus">CPU: --</span>
+            </div>
+            <div class="status-item">
+                <span class="status-dot"></span>
+                <span id="memStatus">MEM: --</span>
+            </div>
+            <div class="status-item">
+                <span class="status-dot"></span>
+                <span id="diskStatus">DISK: --</span>
+            </div>
+            <div class="status-item">
+                <span class="status-dot"></span>
+                <span id="contextStatus">CONTEXT: --</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="chat-container" id="chatContainer">
+            <div class="message ai-message">
+                <div class="message-header">
+                    <span class="message-icon">🤖</span>
+                    <span>Agentic OS</span>
+                </div>
+                <div class="message-content">
+                    Hello! I'm your Agentic AI OS with full system access to your Arch Linux VM. 
+                    I can execute commands, install packages, create files, and manage your system autonomously. 
+                    What would you like me to help you with today?
+                </div>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <div class="input-status-overlay" id="inputStatusOverlay">
+                <div class="spinner"></div>
+                <span id="inputStatusText">AI is thinking...</span>
+            </div>
+            <div class="input-wrapper">
+                <textarea 
+                    id="userInput" 
+                    placeholder="Ask me to do something (e.g., 'install docker', 'create a python script', 'check system status')...&#10;&#10;Tip: Press Shift+Enter for new line, Enter to send"
+                    autocomplete="off"
+                    rows="1"
+                ></textarea>
+                <div class="controls">
+                    <button id="sendBtn">
+                        <span>Send</span>
+                        <span>↗</span>
+                    </button>
+                    <button id="stopBtn" title="Stop AI processing">
+                        <span>⏹️</span>
+                        <span>Stop</span>
+                    </button>
+                    <button id="saveBtn" title="Save conversation to file">
+                        <span>💾</span>
+                        <span>Save</span>
+                    </button>
+                    <button id="loadBtn" title="Load conversation from file">
+                        <span>📂</span>
+                        <span>Load</span>
+                    </button>
+                    <button id="clearBtn" title="Clear conversation history">
+                        <span>🗑️</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Save Dialog Modal -->
+    <div id="saveModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💾 Save Conversation</h2>
+                <span class="modal-close" id="saveModalClose">&times;</span>
+            </div>
+            <div class="modal-body">
+                <label for="saveFilename">Filename:</label>
+                <input type="text" id="saveFilename" placeholder="chat_2025_11_17.json" />
+                <p style="color: #64748b; font-size: 14px; margin-top: 8px;">
+                    💾 File will be downloaded to your browser's download folder
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button id="saveConfirmBtn" class="modal-btn-primary">Download</button>
+                <button id="saveCancelBtn" class="modal-btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Load Dialog Modal -->
+    <div id="loadModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📂 Load Conversation</h2>
+                <span class="modal-close" id="loadModalClose">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom: 20px;">
+                    <label for="loadFileInput" class="file-upload-label">
+                        <span style="font-size: 48px;">📁</span>
+                        <p style="margin: 12px 0 4px 0; font-size: 16px; font-weight: 600;">Click to select a conversation file</p>
+                        <p style="margin: 0; font-size: 13px; color: #94a3b8;">or drag and drop here</p>
+                    </label>
+                    <input type="file" id="loadFileInput" accept=".json" style="display: none;" />
+                </div>
+                <div style="border-top: 1px solid rgba(100, 116, 139, 0.3); padding-top: 20px;">
+                    <p style="color: #94a3b8; font-size: 14px; margin-bottom: 12px;">Or load from server:</p>
+                    <div id="loadFileList" class="file-list">
+                        <div class="loading-spinner">Loading saved chats...</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="loadCancelBtn" class="modal-btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="scroll-indicator" id="scrollIndicator">
+        ↓
+    </div>
+
+    <script>
+        // Configure marked.js for security and features
+        marked.setOptions({
+            breaks: true,
+            gfm: true,          // GitHub Flavored Markdown
+            headerIds: false,   // Disable header IDs for security
+            mangle: false,      // Don't mangle email addresses
+            sanitize: false,    // We'll handle escaping ourselves
+            smartLists: true,   // Better list handling
+            smartypants: false, // No fancy quotes/dashes
+            pedantic: false     // Don't use original markdown.pl behavior
+        });
+        
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const scrollIndicator = document.getElementById('scrollIndicator');
+
+        let isProcessing = false;
+
+        // Auto-scroll management
+        function scrollToBottom() {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function checkScroll() {
+            const isScrolledToBottom = chatContainer.scrollHeight - chatContainer.clientHeight <= chatContainer.scrollTop + 100;
+            scrollIndicator.classList.toggle('visible', !isScrolledToBottom);
+        }
+
+        chatContainer.addEventListener('scroll', checkScroll);
+        scrollIndicator.addEventListener('click', scrollToBottom);
+
+        // Update system status
+        async function updateSystemStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                document.getElementById('cpuStatus').textContent = `CPU: ${data.cpu_percent.toFixed(1)}%`;
+                document.getElementById('memStatus').textContent = `MEM: ${data.memory_percent.toFixed(1)}%`;
+                document.getElementById('diskStatus').textContent = `DISK: ${data.disk_percent.toFixed(1)}%`;
+            } catch (error) {
+                console.error('Error updating status:', error);
+            }
+        }
+
+        // Update status every 5 seconds
+        updateSystemStatus();
+        setInterval(updateSystemStatus, 5000);
+
+        // Add message to chat
+        function addMessage(type, content, isMarkdown = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}-message`;
+            
+            let icon = type === 'user' ? '👤' : '🤖';
+            let name = type === 'user' ? 'You' : 'Agentic OS';
+            
+            // Render markdown for AI messages, plain text for user messages
+            const renderedContent = (type === 'ai' && isMarkdown) ? marked.parse(content) : content;
+            
+            messageDiv.innerHTML = `
+                <div class="message-header">
+                    <span class="message-icon">${icon}</span>
+                    <span>${name}</span>
+                </div>
+                <div class="message-content">${renderedContent}</div>
+            `;
+            
+            chatContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // Add thinking indicator
+        function addThinking() {
+            const thinkingDiv = document.createElement('div');
+            thinkingDiv.className = 'thinking';
+            thinkingDiv.id = 'thinking';
+            thinkingDiv.innerHTML = `
+                <span class="progress-icon">🤔</span>
+                <span class="progress-text">AI is analyzing your request...</span>
+                <div class="thinking-dots">
+                    <div class="thinking-dot"></div>
+                    <div class="thinking-dot"></div>
+                    <div class="thinking-dot"></div>
+                </div>
+            `;
+            chatContainer.appendChild(thinkingDiv);
+            scrollToBottom();
+        }
+
+        function removeThinking() {
+            const thinking = document.getElementById('thinking');
+            if (thinking) thinking.remove();
+        }
+
+        // Input status overlay functions
+        function showInputStatus(text) {
+            const overlay = document.getElementById('inputStatusOverlay');
+            const statusText = document.getElementById('inputStatusText');
+            const userInput = document.getElementById('userInput');
+            
+            statusText.textContent = text;
+            overlay.classList.add('active');
+            userInput.disabled = true;
+        }
+
+        function hideInputStatus() {
+            const overlay = document.getElementById('inputStatusOverlay');
+            const userInput = document.getElementById('userInput');
+            
+            overlay.classList.remove('active');
+            userInput.disabled = false;
+        }
+
+        function addTaskStats(tokens, messages) {
+            if (tokens === 0 && messages === 0) return; // Don't show if no data
+            
+            const statsDiv = document.createElement('div');
+            statsDiv.className = 'task-stats';
+            statsDiv.innerHTML = `📊 ${tokens.toLocaleString()} tokens • ${messages} message${messages !== 1 ? 's' : ''}`;
+            chatContainer.appendChild(statsDiv);
+            scrollToBottom();
+        }
+
+        // Add progress indicator
+        function addProgressIndicator(id, icon, text, type = '') {
+            removeProgressIndicator(id); // Remove if exists
+            const progressDiv = document.createElement('div');
+            progressDiv.className = `progress-indicator ${type}`;
+            progressDiv.id = `progress-${id}`;
+            progressDiv.innerHTML = `
+                <span class="progress-icon">${icon}</span>
+                <span class="progress-text">${text}</span>
+                <div class="spinner spinner-small"></div>
+            `;
+            chatContainer.appendChild(progressDiv);
+            scrollToBottom();
+            return progressDiv;
+        }
+
+        function updateProgressIndicator(id, icon, text, type = '') {
+            const progressDiv = document.getElementById(`progress-${id}`);
+            if (progressDiv) {
+                progressDiv.className = `progress-indicator ${type}`;
+                progressDiv.innerHTML = `
+                    <span class="progress-icon">${icon}</span>
+                    <span class="progress-text">${text}</span>
+                `;
+            }
+        }
+
+        function removeProgressIndicator(id) {
+            const progressDiv = document.getElementById(`progress-${id}`);
+            if (progressDiv) progressDiv.remove();
+        }
+
+        // Process events from backend
+        let eventCounter = 0;
+        let currentProgressIds = {
+            command: null,
+            file: null,
+            bg: null,
+            tool: null,
+            toolCall: {},  // Dictionary to track multiple tool call planning indicators
+            thinking: null
+        };
+        
+        // Track token usage for the current task
+        let currentTaskTokens = {
+            prompt: 0,
+            completion: 0,
+            total: 0
+        };
+        let currentContextInfo = null;
+        
+        // Store current stream reader for force stop
+        let currentStreamReader = null;
+        let currentStreamController = null;
+        
+        // Track current AI message being streamed
+        let currentAIMessageElement = null;
+        let currentAIMarkdown = '';  // Accumulate markdown during streaming
+
+        function processEvent(event) {
+            // Process single event in real-time
+            console.log('Processing event:', event.type, event.data);
+
+            switch(event.type) {
+                case 'ai_thinking':
+                    if (!currentProgressIds.thinking) {
+                        currentProgressIds.thinking = `thinking-${++eventCounter}`;
+                        addProgressIndicator(
+                            currentProgressIds.thinking,
+                            '🤔',
+                            'AI is analyzing...',
+                            'thinking'
+                        );
+                    }
+                    // Reset current message element and markdown for new streaming
+                    currentAIMessageElement = null;
+                    currentAIMarkdown = '';
+                    break;
+                
+                case 'ai_response_chunk':
+                    // Remove thinking indicator on first chunk
+                    if (currentProgressIds.thinking) {
+                        removeProgressIndicator(currentProgressIds.thinking);
+                        currentProgressIds.thinking = null;
+                    }
+                    
+                    // Create or update AI message element
+                    if (!currentAIMessageElement) {
+                        const messageDiv = document.createElement('div');
+                        messageDiv.className = 'message ai-message';
+                        messageDiv.innerHTML = `
+                            <div class="message-header">
+                                <span class="message-icon">🤖</span>
+                                <span>Agentic OS</span>
+                            </div>
+                            <div class="message-content"></div>
+                        `;
+                        chatContainer.appendChild(messageDiv);
+                        currentAIMessageElement = messageDiv.querySelector('.message-content');
+                    }
+                    
+                    // Accumulate markdown and render it
+                    currentAIMarkdown += event.data.chunk;
+                    currentAIMessageElement.innerHTML = marked.parse(currentAIMarkdown);
+                    scrollToBottom();
+                    break;
+                
+                case 'ai_response_complete':
+                    // Final render with complete markdown
+                    if (currentAIMessageElement && currentAIMarkdown) {
+                        currentAIMessageElement.innerHTML = marked.parse(currentAIMarkdown);
+                    }
+                    // Reset for next message
+                    currentAIMessageElement = null;
+                    currentAIMarkdown = '';
+                    break;
+                
+                case 'tool_call_start':
+                    // AI is starting to call a tool - show the name
+                    if (!currentProgressIds.toolCall) {
+                        currentProgressIds.toolCall = {};
+                    }
+                    currentProgressIds.toolCall[event.data.index] = `tool-call-${++eventCounter}`;
+                    addProgressIndicator(
+                        currentProgressIds.toolCall[event.data.index],
+                        '🔧',
+                        `Planning: ${event.data.name}()`,
+                        'executing'
+                    );
+                    break;
+                
+                case 'tool_call_arguments':
+                    // Stream the arguments as they arrive
+                    if (currentProgressIds.toolCall && currentProgressIds.toolCall[event.data.index]) {
+                        const progressItem = document.getElementById(`progress-${currentProgressIds.toolCall[event.data.index]}`);
+                        if (progressItem) {
+                            const textSpan = progressItem.querySelector('.progress-text');
+                            if (textSpan) {
+                                // Append arguments chunk (truncate if too long)
+                                let currentText = textSpan.textContent;
+                                const toolName = currentText.split('(')[0].replace('Planning: ', '').trim();
+                                const existingArgs = currentText.includes('(') ? 
+                                    currentText.split('(')[1].replace('...)', '').replace(')', '') : '';
+                                const newArgs = existingArgs + event.data.arguments_chunk;
+                                const displayArgs = newArgs.length > 80 ? newArgs.substring(0, 80) + '...' : newArgs;
+                                textSpan.textContent = `Planning: ${toolName}(${displayArgs})`;
+                            }
+                        }
+                    }
+                    break;
+                
+                case 'ai_response':
+                    // Fallback for non-streamed responses (shouldn't happen now)
+                    if (currentProgressIds.thinking) {
+                        removeProgressIndicator(currentProgressIds.thinking);
+                        currentProgressIds.thinking = null;
+                    }
+                    addMessage('ai', event.data.message, true);  // Enable markdown
+                    currentAIMessageElement = null;
+                    currentAIMarkdown = '';
+                    break;
+                
+                case 'command_start':
+                    currentProgressIds.command = `cmd-${++eventCounter}`;
+                    addProgressIndicator(
+                        currentProgressIds.command,
+                        '⚙️',
+                        `Executing: ${event.data.command}`,
+                        'executing'
+                    );
+                    break;
+                    
+                case 'command_result':
+                    if (currentProgressIds.command) {
+                        removeProgressIndicator(currentProgressIds.command);
+                        currentProgressIds.command = null;
+                    }
+                    
+                    const cmdDiv = document.createElement('div');
+                    cmdDiv.className = 'command-execution';
+                    const statusClass = event.data.success ? 'command-success' : 'command-error';
+                    const statusIcon = event.data.success ? '✅' : '❌';
+                    const output = event.data.success ? event.data.output : event.data.error;
+                    
+                    cmdDiv.innerHTML = `
+                        <div class="command-header ${statusClass}">
+                            ${statusIcon} Command ${event.data.success ? 'Completed' : 'Failed'}
+                        </div>
+                        <div class="command-output">$ ${escapeHtml(event.data.command)}</div>
+                        ${output ? `<div class="command-output ${statusClass}">${escapeHtml(output)}</div>` : ''}
+                        <div style="margin-top: 8px; color: #94a3b8;">Exit code: ${event.data.return_code}</div>
+                    `;
+                    chatContainer.appendChild(cmdDiv);
+                    scrollToBottom();
+                    break;
+                
+                case 'background_command_start':
+                    currentProgressIds.bg = `bg-${++eventCounter}`;
+                    addProgressIndicator(
+                        currentProgressIds.bg,
+                        '🔄',
+                        `Starting background process: ${event.data.command}`,
+                        'executing'
+                    );
+                    break;
+                
+                case 'background_command_started':
+                    if (currentProgressIds.bg) {
+                        removeProgressIndicator(currentProgressIds.bg);
+                        currentProgressIds.bg = null;
+                    }
+                    
+                    const bgDiv = document.createElement('div');
+                    bgDiv.className = 'command-execution';
+                    bgDiv.innerHTML = `
+                        <div class="command-header command-success">
+                            ✅ Background Process Started
+                        </div>
+                        <div class="command-output">$ ${escapeHtml(event.data.command)}</div>
+                        <div class="command-output command-success">
+                            ${escapeHtml(event.data.message)}
+                        </div>
+                    `;
+                    chatContainer.appendChild(bgDiv);
+                    scrollToBottom();
+                    break;
+                
+                case 'background_command_error':
+                    if (currentProgressIds.bg) {
+                        removeProgressIndicator(currentProgressIds.bg);
+                        currentProgressIds.bg = null;
+                    }
+                    
+                    const bgErrDiv = document.createElement('div');
+                    bgErrDiv.className = 'command-execution';
+                    bgErrDiv.innerHTML = `
+                        <div class="command-header command-error">
+                            ❌ Background Process Failed
+                        </div>
+                        <div class="command-output">$ ${escapeHtml(event.data.command)}</div>
+                        <div class="command-output command-error">${escapeHtml(event.data.error)}</div>
+                    `;
+                    chatContainer.appendChild(bgErrDiv);
+                    scrollToBottom();
+                    break;
+                
+                case 'file_write_start':
+                    currentProgressIds.file = `file-${++eventCounter}`;
+                    addProgressIndicator(
+                        currentProgressIds.file,
+                        '📝',
+                        `Writing file: ${event.data.filename}`,
+                        'executing'
+                    );
+                    break;
+                
+                case 'file_write_success':
+                    if (currentProgressIds.file) {
+                        removeProgressIndicator(currentProgressIds.file);
+                        currentProgressIds.file = null;
+                    }
+                    
+                    const fileDiv = document.createElement('div');
+                    fileDiv.className = 'file-write';
+                    
+                    // Different headers for different operations
+                    let header = '✅ File written: ';
+                    let extraInfo = '';
+                    
+                    if (event.data.operation === 'append') {
+                        header = '✅ Content appended to: ';
+                        extraInfo = `<div class="command-output" style="color: #86efac;">${event.data.bytes_added} bytes added</div>`;
+                    } else if (event.data.operation === 'insert') {
+                        header = `✅ Content inserted at line ${event.data.line_number} in: `;
+                    } else if (event.data.operation === 'replace') {
+                        header = `✅ Replaced ${event.data.replacements} occurrence(s) in: `;
+                        extraInfo = `<div class="command-output" style="color: #86efac;">Search: "${escapeHtml(event.data.search)}"<br>Replace: "${escapeHtml(event.data.replace)}"</div>`;
+                    }
+                    
+                    fileDiv.innerHTML = `
+                        <div class="file-header">${header}${escapeHtml(event.data.filename)}</div>
+                        ${event.data.content ? `<pre class="command-output">${escapeHtml(event.data.content)}</pre>` : ''}
+                        ${extraInfo}
+                    `;
+                    chatContainer.appendChild(fileDiv);
+                    scrollToBottom();
+                    break;
+                
+                case 'file_read_start':
+                    currentProgressIds.file = `file-read-${++eventCounter}`;
+                    addProgressIndicator(
+                        currentProgressIds.file,
+                        '📖',
+                        `Reading: ${event.data.filename}`,
+                        'executing'
+                    );
+                    break;
+                
+                case 'file_read_success':
+                    if (currentProgressIds.file) {
+                        removeProgressIndicator(currentProgressIds.file);
+                        currentProgressIds.file = null;
+                    }
+                    
+                    const fileReadDiv = document.createElement('div');
+                    fileReadDiv.className = 'file-write';
+                    fileReadDiv.style.background = '#1e3a8a';
+                    
+                    let readInfo = '';
+                    if (event.data.lines) {
+                        readInfo = ` (${event.data.lines} lines, ${event.data.size} bytes)`;
+                    } else if (event.data.lines_read) {
+                        readInfo = ` (lines ${event.data.start_line}-${event.data.end_line}, ${event.data.lines_read} lines read)`;
+                    }
+                    
+                    fileReadDiv.innerHTML = `
+                        <div class="file-header">📖 File read: ${escapeHtml(event.data.filename)}${readInfo}</div>
+                        <pre class="command-output">${escapeHtml(event.data.content)}</pre>
+                    `;
+                    chatContainer.appendChild(fileReadDiv);
+                    scrollToBottom();
+                    break;
+                
+                case 'file_read_error':
+                    if (currentProgressIds.file) {
+                        removeProgressIndicator(currentProgressIds.file);
+                        currentProgressIds.file = null;
+                    }
+                    
+                    const fileReadErrDiv = document.createElement('div');
+                    fileReadErrDiv.className = 'file-write';
+                    fileReadErrDiv.innerHTML = `
+                        <div class="file-header">❌ Error reading file: ${escapeHtml(event.data.filename)}</div>
+                        <div class="command-output command-error">${escapeHtml(event.data.error)}</div>
+                    `;
+                    chatContainer.appendChild(fileReadErrDiv);
+                    scrollToBottom();
+                    break;
+                
+                case 'file_write_warning':
+                    if (currentProgressIds.file) {
+                        removeProgressIndicator(currentProgressIds.file);
+                        currentProgressIds.file = null;
+                    }
+                    
+                    const fileWarnDiv = document.createElement('div');
+                    fileWarnDiv.className = 'file-write';
+                    fileWarnDiv.style.background = '#854d0e';
+                    fileWarnDiv.innerHTML = `
+                        <div class="file-header">⚠️ File written (with warning): ${escapeHtml(event.data.filename)}</div>
+                        <div class="command-output" style="color: #fcd34d;">${escapeHtml(event.data.warning)}</div>
+                        <pre class="command-output">${escapeHtml(event.data.content || event.data.preview)}</pre>
+                    `;
+                    chatContainer.appendChild(fileWarnDiv);
+                    scrollToBottom();
+                    break;
+                
+                case 'file_write_error':
+                    if (currentProgressIds.file) {
+                        removeProgressIndicator(currentProgressIds.file);
+                        currentProgressIds.file = null;
+                    }
+                    
+                    const fileErrDiv = document.createElement('div');
+                    fileErrDiv.className = 'file-write';
+                    fileErrDiv.innerHTML = `
+                        <div class="file-header">❌ Error writing file: ${escapeHtml(event.data.filename)}</div>
+                        <div class="command-output command-error">${escapeHtml(event.data.error)}</div>
+                    `;
+                    chatContainer.appendChild(fileErrDiv);
+                    scrollToBottom();
+                    break;
+                
+                // List Directory
+                case 'list_directory_start':
+                    currentProgressIds.tool = `tool-${++eventCounter}`;
+                    addProgressIndicator(
+                        currentProgressIds.tool,
+                        '📁',
+                        `Listing directory: ${event.data.path}`,
+                        'executing'
+                    );
+                    break;
+                
+                case 'list_directory_success':
+                    if (currentProgressIds.tool) {
+                        removeProgressIndicator(currentProgressIds.tool);
+                        currentProgressIds.tool = null;
+                    }
+                    
+                    const listDirDiv = document.createElement('div');
+                    listDirDiv.className = 'command-result';
+                    listDirDiv.style.background = '#1e40af';
+                    listDirDiv.innerHTML = `
+                        <div class="command-header">📁 Directory: ${escapeHtml(event.data.path)} (${event.data.count} items)</div>
+                        <pre class="command-output">${escapeHtml(event.data.output)}</pre>
+                    `;
+                    chatContainer.appendChild(listDirDiv);
+                    scrollToBottom();
+                    break;
+                
+                case 'list_directory_error':
+                    if (currentProgressIds.tool) {
+                        removeProgressIndicator(currentProgressIds.tool);
+                        currentProgressIds.tool = null;
+                    }
+                    
+                    const listDirErrDiv = document.createElement('div');
+                    listDirErrDiv.className = 'command-result';
+                    listDirErrDiv.innerHTML = `
+                        <div class="command-header">❌ Error listing directory: ${escapeHtml(event.data.path)}</div>
+                        <pre class="command-output command-error">${escapeHtml(event.data.error)}</pre>
+                    `;
+                    chatContainer.appendChild(listDirErrDiv);
+                    scrollToBottom();
+                    break;
+                
+                // Get File Info
+                case 'get_file_info_start':
+                    currentProgressIds.tool = `tool-${++eventCounter}`;
+                    addProgressIndicator(
+                        currentProgressIds.tool,
+                        '📊',
+                        `Getting file info: ${event.data.path}`,
+                        'executing'
+                    );
+                    break;
+                
+                case 'get_file_info_success':
+                    if (currentProgressIds.tool) {
+                        removeProgressIndicator(currentProgressIds.tool);
+                        currentProgressIds.tool = null;
+                    }
+                    
+                    const fileInfoDiv = document.createElement('div');
+                    fileInfoDiv.className = 'command-result';
+                    fileInfoDiv.style.background = '#1e40af';
+                    fileInfoDiv.innerHTML = `
+                        <div class="command-header">📊 File Info: ${escapeHtml(event.data.path)}</div>
+                        <pre class="command-output">${escapeHtml(event.data.output)}</pre>
+                    `;
+                    chatContainer.appendChild(fileInfoDiv);
+                    scrollToBottom();
+                    break;
+                
+                case 'get_file_info_error':
+                    if (currentProgressIds.tool) {
+                        removeProgressIndicator(currentProgressIds.tool);
+                        currentProgressIds.tool = null;
+                    }
+                    
+                    const fileInfoErrDiv = document.createElement('div');
+                    fileInfoErrDiv.className = 'command-result';
+                    fileInfoErrDiv.innerHTML = `
+                        <div class="command-header">❌ Error getting file info: ${escapeHtml(event.data.path)}</div>
+                        <pre class="command-output command-error">${escapeHtml(event.data.error)}</pre>
+                    `;
+                    chatContainer.appendChild(fileInfoErrDiv);
+                    scrollToBottom();
+                    break;
+                
+                // Network Request
+                case 'network_request_start':
+                    currentProgressIds.tool = `tool-${++eventCounter}`;
+                    addProgressIndicator(
+                        currentProgressIds.tool,
+                        '🌐',
+                        `${event.data.method} ${event.data.url}`,
+                        'executing'
+                    );
+                    break;
+                
+                case 'network_request_success':
+                    if (currentProgressIds.tool) {
+                        removeProgressIndicator(currentProgressIds.tool);
+                        currentProgressIds.tool = null;
+                    }
+                    
+                    const netReqDiv = document.createElement('div');
+                    netReqDiv.className = 'command-result';
+                    netReqDiv.style.background = '#065f46';
+                    netReqDiv.innerHTML = `
+                        <div class="command-header">🌐 ${event.data.method} ${escapeHtml(event.data.url)} → ${event.data.status_code}</div>
+                        <pre class="command-output">${escapeHtml(event.data.output.substring(0, 5000))}${event.data.output.length > 5000 ? '\n\n... (truncated)' : ''}</pre>
+                    `;
+                    chatContainer.appendChild(netReqDiv);
+                    scrollToBottom();
+                    break;
+                
+                case 'network_request_error':
+                    if (currentProgressIds.tool) {
+                        removeProgressIndicator(currentProgressIds.tool);
+                        currentProgressIds.tool = null;
+                    }
+                    
+                    const netReqErrDiv = document.createElement('div');
+                    netReqErrDiv.className = 'command-result';
+                    netReqErrDiv.innerHTML = `
+                        <div class="command-header">❌ ${event.data.method} ${escapeHtml(event.data.url)}</div>
+                        <pre class="command-output command-error">${escapeHtml(event.data.error)}</pre>
+                    `;
+                    chatContainer.appendChild(netReqErrDiv);
+                    scrollToBottom();
+                    break;
+                
+                // Get Processes
+                case 'get_processes_start':
+                    currentProgressIds.tool = `tool-${++eventCounter}`;
+                    addProgressIndicator(
+                        currentProgressIds.tool,
+                        '⚙️',
+                        `Getting processes${event.data.filter ? ': ' + event.data.filter : ''}`,
+                        'executing'
+                    );
+                    break;
+                
+                case 'get_processes_success':
+                    if (currentProgressIds.tool) {
+                        removeProgressIndicator(currentProgressIds.tool);
+                        currentProgressIds.tool = null;
+                    }
+                    
+                    const procDiv = document.createElement('div');
+                    procDiv.className = 'command-result';
+                    procDiv.style.background = '#7c2d12';
+                    procDiv.innerHTML = `
+                        <div class="command-header">⚙️ Processes (${event.data.count} found)</div>
+                        <pre class="command-output">${escapeHtml(event.data.output)}</pre>
+                    `;
+                    chatContainer.appendChild(procDiv);
+                    scrollToBottom();
+                    break;
+                
+                case 'get_processes_error':
+                    if (currentProgressIds.tool) {
+                        removeProgressIndicator(currentProgressIds.tool);
+                        currentProgressIds.tool = null;
+                    }
+                    
+                    const procErrDiv = document.createElement('div');
+                    procErrDiv.className = 'command-result';
+                    procErrDiv.innerHTML = `
+                        <div class="command-header">❌ Error getting processes</div>
+                        <pre class="command-output command-error">${escapeHtml(event.data.error)}</pre>
+                    `;
+                    chatContainer.appendChild(procErrDiv);
+                    scrollToBottom();
+                    break;
+                
+                // Search Files
+                case 'search_files_start':
+                    currentProgressIds.tool = `tool-${++eventCounter}`;
+                    addProgressIndicator(
+                        currentProgressIds.tool,
+                        '🔍',
+                        `Searching: ${event.data.pattern} in ${event.data.path}`,
+                        'executing'
+                    );
+                    break;
+                
+                case 'search_files_success':
+                    if (currentProgressIds.tool) {
+                        removeProgressIndicator(currentProgressIds.tool);
+                        currentProgressIds.tool = null;
+                    }
+                    
+                    const searchDiv = document.createElement('div');
+                    searchDiv.className = 'command-result';
+                    searchDiv.style.background = '#581c87';
+                    searchDiv.innerHTML = `
+                        <div class="command-header">🔍 Search: ${escapeHtml(event.data.pattern)} (${event.data.count} matches)</div>
+                        <pre class="command-output">${escapeHtml(event.data.output)}</pre>
+                    `;
+                    chatContainer.appendChild(searchDiv);
+                    scrollToBottom();
+                    break;
+                
+                case 'search_files_error':
+                    if (currentProgressIds.tool) {
+                        removeProgressIndicator(currentProgressIds.tool);
+                        currentProgressIds.tool = null;
+                    }
+                    
+                    const searchErrDiv = document.createElement('div');
+                    searchErrDiv.className = 'command-result';
+                    searchErrDiv.innerHTML = `
+                        <div class="command-header">❌ Search error: ${escapeHtml(event.data.pattern)}</div>
+                        <pre class="command-output command-error">${escapeHtml(event.data.error)}</pre>
+                    `;
+                    chatContainer.appendChild(searchErrDiv);
+                    scrollToBottom();
+                    break;
+                
+                case 'usage_stats':
+                    // Accumulate tokens for the current task ONLY (using task_tokens delta)
+                    // event.data.task_tokens contains tokens used since task started
+                    // event.data.total_tokens contains cumulative conversation tokens
+                    
+                    if (event.data.task_tokens !== undefined) {
+                        // Use task-specific tokens (already calculated as delta in backend)
+                        currentTaskTokens.total = event.data.task_tokens;
+                    } else {
+                        // Fallback: accumulate from individual stats (backward compatibility)
+                        currentTaskTokens.prompt += event.data.prompt_tokens || 0;
+                        currentTaskTokens.completion += event.data.completion_tokens || 0;
+                        currentTaskTokens.total += event.data.total_tokens || 0;
+                    }
+                    
+                    currentContextInfo = event.data.context_info || {};
+                    
+                    // Update context display in header (uses full conversation tokens)
+                    const contextPercent = currentContextInfo.max_context_tokens ? 
+                        Math.round((currentContextInfo.estimated_context_tokens / currentContextInfo.max_context_tokens) * 100) : 0;
+                    document.getElementById('contextStatus').textContent = 
+                        `CONTEXT: ${contextPercent}% (${currentContextInfo.estimated_context_tokens || 0}/${currentContextInfo.max_context_tokens || 16384})`;
+                    break;
+                
+                case 'tool_calls_planned':
+                    // Transform tool call planning indicators to "planned" state before execution
+                    if (currentProgressIds.toolCall) {
+                        for (const idx in currentProgressIds.toolCall) {
+                            const progressId = currentProgressIds.toolCall[idx];
+                            const progressItem = document.getElementById(`progress-${progressId}`);
+                            if (progressItem) {
+                                // Change appearance to "planned" state (faded with green border)
+                                progressItem.style.opacity = '0.7';
+                                progressItem.style.borderLeftColor = '#10b981';
+                            }
+                        }
+                    }
+                    
+                    const toolCallsDiv = document.createElement('div');
+                    toolCallsDiv.className = 'tool-calls-info';
+                    const toolsList = event.data.tools.map(tool => `<code style="background: rgba(251, 191, 36, 0.1); padding: 2px 6px; border-radius: 4px; font-size: 13px;">${escapeHtml(tool)}</code>`).join(' ');
+                    toolCallsDiv.innerHTML = `
+                        <span>🔧 Executing ${event.data.count} tool call${event.data.count !== 1 ? 's' : ''}</span>
+                        <span style="margin-left: 8px;">${toolsList}</span>
+                    `;
+                    chatContainer.appendChild(toolCallsDiv);
+                    scrollToBottom();
+                    
+                    // Keep planning indicators visible for 1 second, then remove them
+                    setTimeout(() => {
+                        if (currentProgressIds.toolCall) {
+                            for (const idx in currentProgressIds.toolCall) {
+                                removeProgressIndicator(currentProgressIds.toolCall[idx]);
+                            }
+                            currentProgressIds.toolCall = {};
+                        }
+                    }, 1000);
+                    break;
+                
+                case 'context_summarized':
+                    const summaryDiv = document.createElement('div');
+                    summaryDiv.className = 'task-complete';
+                    summaryDiv.style.background = 'rgba(124, 58, 237, 0.1)';
+                    summaryDiv.style.borderLeft = '3px solid #7c3aed';
+                    summaryDiv.innerHTML = `
+                        <span style="font-size: 20px;">🔄</span>
+                        <span>Context summarized</span>
+                        <span style="opacity: 0.7; font-size: 14px; margin-left: 12px;">• ${event.data.messages_summarized} messages compressed • ${event.data.tokens_saved.toLocaleString()} tokens saved</span>
+                    `;
+                    chatContainer.appendChild(summaryDiv);
+                    scrollToBottom();
+                    break;
+                
+                case 'task_complete':
+                    // Remove thinking indicator if still showing
+                    if (currentProgressIds.thinking) {
+                        removeProgressIndicator(currentProgressIds.thinking);
+                        currentProgressIds.thinking = null;
+                    }
+                    
+                    // ALWAYS use accumulated tokens (from all usage_stats events during this task)
+                    // The event.data tokens are only from the last LLM call, not the full conversation
+                    const tokensToDisplay = currentTaskTokens.total > 0 ? currentTaskTokens : {
+                        total: event.data.total_tokens || 0,
+                        prompt: event.data.prompt_tokens || 0,
+                        completion: event.data.completion_tokens || 0
+                    };
+                    
+                    const messageCount = currentContextInfo ? (currentContextInfo.conversation_messages || 0) : 0;
+                    
+                    const completeDiv = document.createElement('div');
+                    completeDiv.className = 'task-complete';
+                    completeDiv.innerHTML = `
+                        <span style="font-size: 24px;">✅</span>
+                        <span>${escapeHtml(event.data.message || 'Task completed successfully!')}</span>
+                        <span style="opacity: 0.7; font-size: 14px; margin-left: 12px;">• ${tokensToDisplay.total.toLocaleString()} tokens • ${messageCount} message${messageCount !== 1 ? 's' : ''}</span>
+                    `;
+                    chatContainer.appendChild(completeDiv);
+
+                    
+                    // Reset token tracking for next task
+                    currentTaskTokens = { prompt: 0, completion: 0, total: 0 };
+                    currentContextInfo = null;
+                    
+                    scrollToBottom();
+                    break;
+                
+                case 'task_stopped':
+                    // Remove thinking indicator if still showing
+                    if (currentProgressIds.thinking) {
+                        removeProgressIndicator(currentProgressIds.thinking);
+                        currentProgressIds.thinking = null;
+                    }
+                    
+                    const stoppedDiv = document.createElement('div');
+                    stoppedDiv.className = 'task-complete';
+                    stoppedDiv.style.background = 'rgba(245, 158, 11, 0.1)';
+                    stoppedDiv.style.borderLeft = '3px solid #f59e0b';
+                    stoppedDiv.innerHTML = `
+                        <span style="font-size: 24px;">⏹️</span>
+                        <span>${escapeHtml(event.data.message || 'Processing stopped by user')}</span>
+                    `;
+                    chatContainer.appendChild(stoppedDiv);
+                    
+                    // Reset token tracking
+                    currentTaskTokens = { prompt: 0, completion: 0, total: 0 };
+                    currentContextInfo = null;
+                    
+                    scrollToBottom();
+                    break;
+                
+                default:
+                    console.log('Unknown event type:', event.type);
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Send message
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message || isProcessing) return;
+
+            isProcessing = true;
+            sendBtn.disabled = true;
+            sendBtn.style.display = 'none';
+            stopBtn.style.display = 'flex';
+            
+            // Reset token tracking for new task
+            currentTaskTokens = { prompt: 0, completion: 0, total: 0 };
+            currentContextInfo = null;
+            
+            addMessage('user', message);
+            userInput.value = '';
+            userInput.style.height = 'auto'; // Reset height after sending
+
+            try {
+                // Use EventSource for Server-Sent Events
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                console.log('Started reading stream...');
+
+                // Read the stream
+                const reader = response.body.getReader();
+                currentStreamReader = reader; // Store for force stop
+                const decoder = new TextDecoder();
+                let buffer = '';
+
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) {
+                        console.log('Stream done');
+                        break;
+                    }
+
+                    buffer += decoder.decode(value, { stream: true });
+                    
+                    // Process complete SSE messages
+                    const lines = buffer.split('\n\n');
+                    buffer = lines.pop(); // Keep incomplete message in buffer
+
+                    for (const message of lines) {
+                        if (message.trim()) {
+                            // Extract data from SSE format
+                            const dataMatch = message.match(/^data: (.+)$/m);
+                            if (dataMatch) {
+                                const data = dataMatch[1];
+                                try {
+                                    const event = JSON.parse(data);
+                                    console.log('Event received:', event.type);
+                                    
+                                    if (event.type === 'end') {
+                                        console.log('Stream ended by server');
+                                        break;
+                                    } else if (event.type === 'error') {
+                                        addMessage('ai', `Error: ${event.data.message}`);
+                                    } else {
+                                        // Process event immediately
+                                        processEvent(event);
+                                    }
+                                } catch (e) {
+                                    console.error('Failed to parse event:', data, e);
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                console.log('Finished processing stream');
+            } catch (error) {
+                console.error('Error:', error);
+                if (error.name !== 'AbortError') {
+                    addMessage('ai', `Connection error: ${error.message}`);
+                }
+            } finally {
+                currentStreamReader = null;
+                isProcessing = false;
+                sendBtn.disabled = false;
+                sendBtn.style.display = 'flex';
+                stopBtn.style.display = 'none';
+                userInput.focus();
+            }
+        }
+
+        // Stop AI processing
+        async function stopProcessing() {
+            // Guard against double-clicks
+            if (!isProcessing && !currentStreamReader) {
+                console.log('Nothing to stop');
+                return;
+            }
+            
+            // Immediately update UI - don't wait for anything
+            stopBtn.disabled = true;  // Prevent double-clicks
+            
+            try {
+                // Abort the stream immediately
+                if (currentStreamReader) {
+                    try {
+                        await currentStreamReader.cancel();
+                    } catch (e) {
+                        console.log('Stream already closed:', e);
+                    }
+                    currentStreamReader = null;
+                }
+                
+                // Tell backend to stop (for context preservation)
+                try {
+                    await fetch('/api/stop', { method: 'POST' });
+                } catch (e) {
+                    console.log('Backend stop error:', e);
+                }
+                
+                // Remove any progress indicators
+                if (currentProgressIds.thinking) {
+                    removeProgressIndicator(currentProgressIds.thinking);
+                    currentProgressIds.thinking = null;
+                }
+                
+                // Clear tool call planning indicators
+                if (currentProgressIds.toolCall) {
+                    for (const idx in currentProgressIds.toolCall) {
+                        removeProgressIndicator(currentProgressIds.toolCall[idx]);
+                    }
+                    currentProgressIds.toolCall = {};
+                }
+                
+                // Show stop message
+                const stoppedDiv = document.createElement('div');
+                stoppedDiv.className = 'task-complete';
+                stoppedDiv.style.background = 'linear-gradient(135deg, #dc2626 0%, #991b1b 100%)';
+                stoppedDiv.innerHTML = `
+                    <span style="font-size: 24px;">🛑</span>
+                    <span>Processing force stopped - Context preserved</span>
+                `;
+                chatContainer.appendChild(stoppedDiv);
+                scrollToBottom();
+                
+                // Reset UI
+                isProcessing = false;
+                sendBtn.disabled = false;
+                sendBtn.style.display = 'flex';
+                stopBtn.style.display = 'none';
+                stopBtn.disabled = false;  // Re-enable for next time
+            } catch (error) {
+                console.error('Error stopping:', error);
+            }
+        }
+
+        // Clear conversation
+        async function clearConversation() {
+            if (!confirm('Clear conversation history?')) return;
+            
+            try {
+                await fetch('/api/clear', { method: 'POST' });
+                chatContainer.innerHTML = '';
+                addMessage('ai', 'Conversation history cleared. How can I help you?');
+            } catch (error) {
+                console.error('Error clearing:', error);
+            }
+        }
+
+        // Save conversation
+        const saveModal = document.getElementById('saveModal');
+        const saveBtn = document.getElementById('saveBtn');
+        const saveModalClose = document.getElementById('saveModalClose');
+        const saveConfirmBtn = document.getElementById('saveConfirmBtn');
+        const saveCancelBtn = document.getElementById('saveCancelBtn');
+        const saveFilename = document.getElementById('saveFilename');
+        
+        saveBtn.addEventListener('click', () => {
+            // Generate default filename
+            const now = new Date();
+            const defaultName = `chat_${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}.json`;
+            saveFilename.value = defaultName;
+            saveModal.classList.add('active');
+            saveFilename.focus();
+            saveFilename.select();
+        });
+        
+        saveModalClose.addEventListener('click', () => {
+            saveModal.classList.remove('active');
+        });
+        
+        saveCancelBtn.addEventListener('click', () => {
+            saveModal.classList.remove('active');
+        });
+        
+        saveConfirmBtn.addEventListener('click', async () => {
+            let filename = saveFilename.value.trim();
+            if (!filename) {
+                alert('Please enter a filename');
+                return;
+            }
+            
+            // Ensure .json extension
+            if (!filename.endsWith('.json')) {
+                filename += '.json';
+            }
+            
+            try {
+                // Get conversation data from backend
+                const response = await fetch('/api/status');
+                const status = await response.json();
+                
+                // Create chat data object
+                const chatData = {
+                    timestamp: new Date().toISOString(),
+                    version: "1.0",
+                    conversation_count: status.message_count || 0
+                };
+                
+                // Get conversation history from backend
+                const saveResponse = await fetch('/api/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filename: 'temp.json' })
+                });
+                
+                if (saveResponse.ok) {
+                    const saveResult = await saveResponse.json();
+                    
+                    // Now download from server to get the full conversation data
+                    const downloadResponse = await fetch('/api/download', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ filepath: saveResult.filepath })
+                    });
+                    
+                    if (downloadResponse.ok) {
+                        // Get the JSON data
+                        const conversationData = await downloadResponse.json();
+                        
+                        // Create blob and trigger download
+                        const blob = new Blob([JSON.stringify(conversationData, null, 2)], { type: 'application/json' });
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                        
+                        saveModal.classList.remove('active');
+                        
+                        const successDiv = document.createElement('div');
+                        successDiv.className = 'task-complete';
+                        successDiv.innerHTML = `
+                            <span style="font-size: 24px;">💾</span>
+                            <span>Conversation downloaded as ${filename}</span>
+                            <span style="opacity: 0.7; font-size: 14px; margin-left: 12px;">• ${saveResult.message_count} messages</span>
+                        `;
+                        chatContainer.appendChild(successDiv);
+                        scrollToBottom();
+                    } else {
+                        alert('Error downloading conversation');
+                    }
+                } else {
+                    alert('Error saving conversation');
+                }
+            } catch (error) {
+                console.error('Error saving:', error);
+                alert('Error saving conversation');
+            }
+        });
+        
+        saveFilename.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                saveConfirmBtn.click();
+            }
+        });
+        
+        // Close modal on background click
+        saveModal.addEventListener('click', (e) => {
+            if (e.target === saveModal) {
+                saveModal.classList.remove('active');
+            }
+        });
+
+        // Load conversation
+        const loadModal = document.getElementById('loadModal');
+        const loadBtn = document.getElementById('loadBtn');
+        const loadModalClose = document.getElementById('loadModalClose');
+        const loadCancelBtn = document.getElementById('loadCancelBtn');
+        const loadFileList = document.getElementById('loadFileList');
+        const loadFileInput = document.getElementById('loadFileInput');
+        
+        // Handle file input change
+        loadFileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            if (!file.name.endsWith('.json')) {
+                alert('Please select a JSON file');
+                return;
+            }
+            
+            try {
+                const text = await file.text();
+                const conversationData = JSON.parse(text);
+                
+                // Upload to server to restore conversation
+                const response = await fetch('/api/restore', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(conversationData)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    loadModal.classList.remove('active');
+                    
+                    // Clear chat display
+                    chatContainer.innerHTML = '';
+                    
+                    // Render the conversation history
+                    if (result.conversation_history && result.conversation_history.length > 0) {
+                        result.conversation_history.forEach(msg => {
+                            if (msg.role === 'user') {
+                                addMessage('user', msg.content || '');
+                            } else if (msg.role === 'assistant') {
+                                addMessage('ai', msg.content || '', true);
+                            }
+                        });
+                    }
+                    
+                    const successDiv = document.createElement('div');
+                    successDiv.className = 'task-complete';
+                    successDiv.innerHTML = `
+                        <span style="font-size: 24px;">📂</span>
+                        <span>Conversation loaded from ${file.name}</span>
+                        <span style="opacity: 0.7; font-size: 14px; margin-left: 12px;">• ${result.message_count} messages restored</span>
+                    `;
+                    chatContainer.appendChild(successDiv);
+                    scrollToBottom();
+                } else {
+                    alert('Error loading: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Error loading file:', error);
+                alert('Error loading file. Please make sure it\'s a valid conversation JSON file.');
+            }
+            
+            // Reset input
+            loadFileInput.value = '';
+        });
+        
+        // Drag and drop support
+        const fileUploadLabel = document.querySelector('.file-upload-label');
+        
+        fileUploadLabel.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadLabel.style.borderColor = '#667eea';
+            fileUploadLabel.style.background = 'rgba(102, 126, 234, 0.1)';
+        });
+        
+        fileUploadLabel.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            fileUploadLabel.style.borderColor = 'rgba(100, 116, 139, 0.5)';
+            fileUploadLabel.style.background = '#0f172a';
+        });
+        
+        fileUploadLabel.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadLabel.style.borderColor = 'rgba(100, 116, 139, 0.5)';
+            fileUploadLabel.style.background = '#0f172a';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                loadFileInput.files = files;
+                loadFileInput.dispatchEvent(new Event('change'));
+            }
+        });
+        
+        loadBtn.addEventListener('click', async () => {
+            loadModal.classList.add('active');
+            loadFileList.innerHTML = '<div class="loading-spinner">Loading saved chats...</div>';
+            
+            try {
+                const response = await fetch('/api/list-saves');
+                const result = await response.json();
+                
+                if (result.saves.length === 0) {
+                    loadFileList.innerHTML = '<div class="loading-spinner">No saved conversations found</div>';
+                    return;
+                }
+                
+                loadFileList.innerHTML = '';
+                result.saves.forEach(file => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    
+                    const date = new Date(file.modified);
+                    const dateStr = date.toLocaleString();
+                    const sizeKB = (file.size / 1024).toFixed(1);
+                    
+                    fileItem.innerHTML = `
+                        <div class="file-item-name">📄 ${file.filename}</div>
+                        <div class="file-item-meta">
+                            <span>📅 ${dateStr}</span>
+                            <span>💾 ${sizeKB} KB</span>
+                            <button class="file-download-btn" title="Download">⬇️</button>
+                        </div>
+                    `;
+                    
+                    // Download button handler
+                    const downloadBtn = fileItem.querySelector('.file-download-btn');
+                    downloadBtn.addEventListener('click', async (e) => {
+                        e.stopPropagation(); // Prevent triggering the load action
+                        
+                        try {
+                            const response = await fetch('/api/download', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ filepath: file.filepath })
+                            });
+                            
+                            if (response.ok) {
+                                const blob = await response.blob();
+                                const url = window.URL.createObjectURL(blob);
+                                const a = document.createElement('a');
+                                a.href = url;
+                                a.download = file.filename;
+                                document.body.appendChild(a);
+                                a.click();
+                                window.URL.revokeObjectURL(url);
+                                document.body.removeChild(a);
+                            } else {
+                                alert('Error downloading file');
+                            }
+                        } catch (error) {
+                            console.error('Error downloading:', error);
+                            alert('Error downloading file');
+                        }
+                    });
+                    
+                    fileItem.addEventListener('click', async () => {
+                        if (!confirm(`Load conversation from ${file.filename}? Current conversation will be replaced.`)) {
+                            return;
+                        }
+                        
+                        try {
+                            const loadResponse = await fetch('/api/load', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ filepath: file.filepath })
+                            });
+                            
+                            const loadResult = await loadResponse.json();
+                            
+                            if (loadResponse.ok) {
+                                loadModal.classList.remove('active');
+                                
+                                // Clear chat display
+                                chatContainer.innerHTML = '';
+                                
+                                // Render the conversation history
+                                if (loadResult.conversation_history && loadResult.conversation_history.length > 0) {
+                                    loadResult.conversation_history.forEach(msg => {
+                                        if (msg.role === 'user') {
+                                            addMessage('user', msg.content || '');
+                                        } else if (msg.role === 'assistant') {
+                                            addMessage('ai', msg.content || '', true);
+                                        }
+                                        // Skip system and tool messages for cleaner display
+                                    });
+                                }
+                                
+                                const successDiv = document.createElement('div');
+                                successDiv.className = 'task-complete';
+                                successDiv.innerHTML = `
+                                    <span style="font-size: 24px;">📂</span>
+                                    <span>Conversation loaded from ${file.filename}</span>
+                                    <span style="opacity: 0.7; font-size: 14px; margin-left: 12px;">• ${loadResult.message_count} messages restored</span>
+                                `;
+                                chatContainer.appendChild(successDiv);
+                                scrollToBottom();
+                            } else {
+                                alert('Error loading: ' + loadResult.error);
+                            }
+                        } catch (error) {
+                            console.error('Error loading:', error);
+                            alert('Error loading conversation');
+                        }
+                    });
+                    
+                    loadFileList.appendChild(fileItem);
+                });
+            } catch (error) {
+                console.error('Error listing saves:', error);
+                loadFileList.innerHTML = '<div class="loading-spinner">Error loading saves</div>';
+            }
+        });
+        
+        loadModalClose.addEventListener('click', () => {
+            loadModal.classList.remove('active');
+        });
+        
+        loadCancelBtn.addEventListener('click', () => {
+            loadModal.classList.remove('active');
+        });
+        
+        // Close modal on background click
+        loadModal.addEventListener('click', (e) => {
+            if (e.target === loadModal) {
+                loadModal.classList.remove('active');
+            }
+        });
+
+        // Event listeners
+        sendBtn.addEventListener('click', sendMessage);
+        stopBtn.addEventListener('click', stopProcessing);
+        clearBtn.addEventListener('click', clearConversation);
+        
+        // Auto-resize textarea
+        userInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+        });
+        
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Focus input on load
+        userInput.focus();
+    </script>
+</body>
+</html>
